@@ -24,7 +24,7 @@
 
 ## Структура
 
-coffee-landing/
+coffee-landing /
 └── index.html      # Весь код в одном файле
 
 ---

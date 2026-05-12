@@ -24,8 +24,10 @@
 
 ## Структура
 
-coffee-landing /
+```
+coffee-landing/
 └── index.html      # Весь код в одном файле
+```
 
 ---
 > Проект создан как демо для портфолио. Автор: [burr1t0](https://github.com/burr1t0)

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velvet — Кофейня</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5EFE0;
+    --cream-dark: #EDE4CE;
+    --espresso: #1A110A;
+    --mocha: #2E1A0E;
+    --caramel: #C87941;
+    --caramel-light: #E8A96A;
+    --sand: #D4B896;
+    --text-muted: #7A6552;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Jost', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--espresso);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.5rem 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(26,17,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,121,65,0.15);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--caramel-light);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--caramel-light); }
+  .nav-cta {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--caramel-light);
+    border: 1px solid var(--caramel);
+    padding: 0.55rem 1.5rem;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .nav-cta:hover { background: var(--caramel); color: var(--espresso); }
+
+  /* BURGER */
+  .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+  .burger span { display: block; width: 24px; height: 1px; background: var(--sand); transition: all 0.3s; }
+  .burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 99;
+    background: var(--mocha);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--cream);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--caramel-light); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 0 5vw;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 70% 50%, rgba(46,26,14,0.85) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 30% 80%, rgba(200,121,65,0.12) 0%, transparent 60%),
+      linear-gradient(160deg, #0D0805 0%, #1A110A 40%, #2A1808 100%);
+  }
+  .hero-grain {
+    position: absolute; inset: 0; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px;
+  }
+  .hero-deco {
+    position: absolute; right: -8vw; top: 50%; transform: translateY(-50%);
+    width: 55vw; max-width: 700px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative; z-index: 1;
+    max-width: 640px;
+    animation: heroIn 1.2s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 1.5rem;
+    animation: heroIn 1.2s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 8rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    margin-bottom: 0.2em;
+    animation: heroIn 1.2s 0.15s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--caramel-light);
+  }
+  .hero-sub {
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--sand);
+    margin-bottom: 3rem;
+    line-height: 1.5;
+    animation: heroIn 1.2s 0.25s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-btn {
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--espresso);
+    background: var(--caramel-light);
+    padding: 1rem 2.8rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    font-weight: 500;
+    animation: heroIn 1.2s 0.35s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  .hero-btn:hover { background: var(--caramel); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    animation: scrollPulse 2.5s 1s infinite;
+  }
+  .hero-scroll::after {
+    content: '';
+    display: block; width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--caramel), transparent);
+    animation: lineGrow 2.5s 1s infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  @keyframes lineGrow { 0%{transform:scaleY(0);transform-origin:top} 50%{transform:scaleY(1)} 100%{transform:scaleY(0);transform-origin:bottom} }
+
+  /* SECTIONS COMMON */
+  section { padding: 8rem 5vw; }
+  .section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+  }
+  .section-title em { font-style: italic; color: var(--caramel-light); }
+  .divider {
+    width: 48px; height: 1px;
+    background: var(--caramel);
+    margin: 0 0 3rem;
+  }
+
+  /* FADE-IN */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+
+  /* MENU */
+  #menu { background: var(--mocha); }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: rgba(200,121,65,0.1);
+    border: 1px solid rgba(200,121,65,0.1);
+  }
+  .menu-card {
+    background: var(--mocha);
+    padding: 2.2rem 2rem;
+    display: flex; align-items: flex-start; gap: 1.5rem;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .menu-card:hover { background: rgba(200,121,65,0.07); }
+  .menu-icon {
+    width: 52px; height: 52px; flex-shrink: 0;
+    border: 1px solid rgba(200,121,65,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .menu-card:hover .menu-icon { border-color: var(--caramel); }
+  .menu-info { flex: 1; }
+  .menu-name {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 0.3rem;
+  }
+  .menu-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+  .menu-price {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--caramel-light);
+  }
+
+  /* ABOUT */
+  #about { background: var(--espresso); overflow: hidden; }
+  .about-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+  .about-text {}
+  .about-text p {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: var(--sand);
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+  .about-quote {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--cream);
+    border-left: 2px solid var(--caramel);
+    padding-left: 1.5rem;
+    margin: 2.5rem 0;
+    line-height: 1.5;
+  }
+  .about-visual {
+    position: relative;
+    aspect-ratio: 4/5;
+  }
+  .about-img-frame {
+    width: 100%; height: 100%;
+    background:
+      linear-gradient(135deg, #3D2010 0%, #1A0E05 40%, #0D0703 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-img-frame::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 60% 40%, rgba(200,121,65,0.25) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 70% at 30% 70%, rgba(232,169,106,0.12) 0%, transparent 55%);
+  }
+  .about-img-frame::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E");
+    background-size: 200px;
+    opacity: 0.04;
+  }
+  .about-frame-text {
+    position: absolute;
+    bottom: 2rem; left: 2rem; right: 2rem;
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(245,239,224,0.08);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+  .about-cup-svg {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0.9;
+  }
+  .about-offset {
+    position: absolute;
+    top: -2rem; right: -2rem;
+    width: 60%;
+    height: 60%;
+    border: 1px solid rgba(200,121,65,0.2);
+    pointer-events: none;
+  }
+  .about-tag {
+    position: absolute;
+    bottom: -1.5rem; left: -1.5rem;
+    background: var(--caramel);
+    color: var(--espresso);
+    padding: 1rem 1.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* GALLERY */
+  #gallery { background: var(--mocha); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 260px);
+    gap: 4px;
+  }
+  .gallery-item {
+    overflow: hidden;
+    position: relative;
+  }
+  .gallery-item:first-child { grid-column: span 1; grid-row: span 2; }
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.16,1,0.3,1), filter 0.4s;
+    filter: brightness(0.85) sepia(0.1);
+  }
+  .gallery-item:hover img { transform: scale(1.05); filter: brightness(0.95) sepia(0.05); }
+  .gallery-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(26,17,10,0.5) 0%, transparent 50%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+  /* CONTACTS */
+  #contacts { background: var(--espresso); }
+  .contacts-inner {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 6rem;
+    align-items: start;
+  }
+  .contact-info {}
+  .contact-block { margin-bottom: 2.5rem; }
+  .contact-block-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 0.5rem;
+  }
+  .contact-block-value {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.6;
+  }
+  .contact-form {}
+  .form-row { margin-bottom: 1.2rem; }
+  .form-row input,
+  .form-row textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200,121,65,0.2);
+    border-radius: 0;
+    color: var(--cream);
+    padding: 1rem 1.2rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    outline: none;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .form-row input::placeholder,
+  .form-row textarea::placeholder { color: var(--text-muted); }
+  .form-row input:focus,
+  .form-row textarea:focus {
+    border-color: var(--caramel);
+    background: rgba(200,121,65,0.04);
+  }
+  .form-row textarea { height: 140px; resize: vertical; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-submit {
+    display: inline-block;
+    background: var(--caramel-light);
+    color: var(--espresso);
+    border: none;
+    padding: 1rem 2.8rem;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+  }
+  .form-submit:hover { background: var(--caramel); transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer {
+    background: #0D0805;
+    padding: 4rem 5vw 2.5rem;
+    border-top: 1px solid rgba(200,121,65,0.1);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 3rem;
+  }
+  .footer-brand-name {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--caramel-light);
+    margin-bottom: 0.8rem;
+  }
+  .footer-brand-tagline {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    font-weight: 300;
+    max-width: 280px;
+  }
+  .footer-col-title {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin-bottom: 1.2rem;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 0.6rem; }
+  .footer-links a {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+    font-weight: 300;
+  }
+  .footer-links a:hover { color: var(--sand); }
+  .footer-hours { list-style: none; }
+  .footer-hours li {
+    display: flex; justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-weight: 300;
+    gap: 1rem;
+  }
+  .footer-hours span:last-child { color: var(--sand); }
+  .footer-bottom {
+    border-top: 1px solid rgba(200,121,65,0.08);
+    padding-top: 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+  .footer-social { display: flex; gap: 1.5rem; }
+  .footer-social a {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-social a:hover { color: var(--caramel-light); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .nav-links, .nav-cta { display: none; }
+    .burger { display: flex; }
+    .about-inner, .contacts-inner { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { aspect-ratio: 16/9; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-column: span 2; grid-row: span 1; }
+    .gallery-item { height: 200px; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 5rem 6vw; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:first-child { grid-column: span 2; }
+    .gallery-item { height: 160px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#hero">Velvet</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Меню</a></li>
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#gallery">Галерея</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+  </ul>
+  <a class="nav-cta" href="#contacts">Забронировать</a>
+  <button class="burger" id="burger" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#menu" class="mm-link">Меню</a>
+  <a href="#about" class="mm-link">О нас</a>
+  <a href="#gallery" class="mm-link">Галерея</a>
+  <a href="#contacts" class="mm-link">Контакты</a>
+  <a href="#contacts" class="mm-link" style="color:var(--caramel-light)">Забронировать стол</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <svg class="hero-deco" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="300" cy="300" r="280" stroke="white" stroke-width="0.5"/>
+    <circle cx="300" cy="300" r="220" stroke="white" stroke-width="0.5"/>
+    <circle cx="300" cy="300" r="160" stroke="white" stroke-width="0.5"/>
+    <circle cx="300" cy="300" r="100" stroke="white" stroke-width="0.5"/>
+    <line x1="20" y1="300" x2="580" y2="300" stroke="white" stroke-width="0.5"/>
+    <line x1="300" y1="20" x2="300" y2="580" stroke="white" stroke-width="0.5"/>
+    <line x1="102" y1="102" x2="498" y2="498" stroke="white" stroke-width="0.5"/>
+    <line x1="498" y1="102" x2="102" y2="498" stroke="white" stroke-width="0.5"/>
+    <ellipse cx="300" cy="300" rx="100" ry="40" stroke="white" stroke-width="0.5"/>
+    <path d="M300 260 Q320 280 300 300 Q280 280 300 260" stroke="white" stroke-width="0.5" fill="none"/>
+  </svg>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Кофейня · Москва</p>
+    <h1 class="hero-title">Vel<em>vet</em></h1>
+    <p class="hero-sub">Где каждая чашка —<br>маленькое произведение искусства</p>
+    <a class="hero-btn" href="#contacts">Забронировать стол</a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="reveal"><p class="section-label">Наше меню</p></div>
+  <div class="reveal reveal-delay-1"><h2 class="section-title">Авторские <em>напитки</em></h2></div>
+  <div class="divider reveal reveal-delay-2"></div>
+  <div class="menu-grid">
+    <div class="menu-card reveal reveal-delay-1">
+      <div class="menu-icon">☕</div>
+      <div class="menu-info">
+        <p class="menu-name">Капучино</p>
+        <p class="menu-desc">Двойной эспрессо со взбитым молоком и бархатной молочной пенкой. Идеальный баланс.</p>
+        <p class="menu-price">360 ₽</p>
+      </div>
+    </div>
+    <div class="menu-card reveal reveal-delay-2">
+      <div class="menu-icon">🥛</div>
+      <div class="menu-info">
+        <p class="menu-name">Латте</p>
+        <p class="menu-desc">Нежный эспрессо с большим количеством горячего молока. Мягкость в каждом глотке.</p>
+        <p class="menu-price">390 ₽</p>
+      </div>
+    </div>
+    <div class="menu-card reveal reveal-delay-3">
+      <div class="menu-icon">🖤</div>
+      <div class="menu-info">
+        <p class="menu-name">Эспрессо</p>
+        <p class="menu-desc">Концентрат кофейного вкуса — классический двойной шот из отборных зёрен Эфиопии.</p>
+        <p class="menu-price">220 ₽</p>
+      </div>
+    </div>
+    <div class="menu-card reveal reveal-delay-4">
+      <div class="menu-icon">🌿</div>
+      <div class="menu-info">
+        <p class="menu-name">Матча Латте</p>
+        <p class="menu-desc">Японский церемониальный матча с овсяным молоком. Земляной, травяной, успокаивающий.</p>
+        <p class="menu-price">430 ₽</p>
+      </div>
+    </div>
+    <div class="menu-card reveal reveal-delay-5">
+      <div class="menu-icon">🍯</div>
+      <div class="menu-info">
+        <p class="menu-name">Флэт Уайт</p>
+        <p class="menu-desc">Крепкий ристретто с небольшим количеством текстурированного молока. Для ценителей.</p>
+        <p class="menu-price">370 ₽</p>
+      </div>
+    </div>
+    <div class="menu-card reveal reveal-delay-6">
+      <div class="menu-icon">🧊</div>
+      <div class="menu-info">
+        <p class="menu-name">Айс Латте</p>
+        <p class="menu-desc">Охлаждённый эспрессо с молоком и льдом. Освежает и заряжает энергией летом и зимой.</p>
+        <p class="menu-price">410 ₽</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-text">
+      <div class="reveal"><p class="section-label">О нас</p></div>
+      <div class="reveal reveal-delay-1"><h2 class="section-title">Кофе как <em>философия</em></h2></div>
+      <div class="divider reveal reveal-delay-2"></div>
+      <div class="reveal reveal-delay-2">
+        <p>Velvet — это не просто кофейня. Это место, где замедляется время. Мы открылись в 2019 году в самом центре Москвы с простой идеей: создать пространство, где каждая деталь продумана с любовью.</p>
+      </div>
+      <div class="about-quote reveal reveal-delay-3">
+        «Хороший кофе — это как хорошая музыка: он не требует слов»
+      </div>
+      <div class="reveal reveal-delay-3">
+        <p>Мы работаем только с моносортами от небольших фермерских хозяйств Эфиопии, Колумбии и Гватемалы. Каждый месяц — новый гостевой сорт. Наши бариста — победители российских чемпионатов. Сюда приходят, чтобы почувствовать разницу.</p>
+      </div>
+    </div>
+    <div class="about-visual reveal reveal-delay-2">
+      <div class="about-img-frame">
+        <svg class="about-cup-svg" width="200" height="220" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="185" rx="65" ry="12" fill="rgba(200,121,65,0.15)"/>
+          <path d="M45 80 L55 180 Q55 195 70 195 L130 195 Q145 195 145 180 L155 80 Z" fill="rgba(200,121,65,0.12)" stroke="rgba(200,121,65,0.4)" stroke-width="1.5"/>
+          <path d="M155 110 Q175 110 175 130 Q175 150 155 150" stroke="rgba(200,121,65,0.4)" stroke-width="1.5" fill="none"/>
+          <ellipse cx="100" cy="80" rx="55" ry="12" fill="rgba(200,121,65,0.08)" stroke="rgba(200,121,65,0.3)" stroke-width="1"/>
+          <ellipse cx="100" cy="80" rx="42" ry="9" fill="rgba(232,169,106,0.15)"/>
+          <path d="M85 55 Q90 35 100 45 Q110 35 115 55" stroke="rgba(232,169,106,0.4)" stroke-width="1" fill="none"/>
+          <path d="M90 50 Q95 32 100 40" stroke="rgba(232,169,106,0.3)" stroke-width="0.8" fill="none"/>
+          <ellipse cx="100" cy="195" rx="50" ry="6" fill="rgba(200,121,65,0.08)" stroke="rgba(200,121,65,0.2)" stroke-width="1"/>
+          <text x="100" y="215" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11" fill="rgba(200,121,65,0.5)" letter-spacing="3">VELVET</text>
+        </svg>
+        <div class="about-frame-text">Velvet</div>
+      </div>
+      <div class="about-offset"></div>
+      <div class="about-tag">С 2019 года</div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="reveal"><p class="section-label">Атмосфера</p></div>
+  <div class="reveal reveal-delay-1"><h2 class="section-title">Наша <em>галерея</em></h2></div>
+  <div class="divider reveal reveal-delay-2"></div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal reveal-delay-1">
+      <img src="https://placehold.co/600x800/1A110A/E8A96A?text=Velvet" alt="Интерьер кофейни">
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-2">
+      <img src="https://placehold.co/600x400/2E1A0E/C87941?text=Cappuccino" alt="Капучино">
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-3">
+      <img src="https://placehold.co/600x400/3D2010/E8A96A?text=Interior" alt="Интерьер">
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-4">
+      <img src="https://placehold.co/600x400/2A1808/D4B896?text=Barista" alt="Бариста">
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-5">
+      <img src="https://placehold.co/600x400/1A110A/C87941?text=Latte+Art" alt="Латте арт">
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item reveal reveal-delay-6">
+      <img src="https://placehold.co/600x400/0D0805/E8A96A?text=Pastry" alt="Выпечка">
+      <div class="gallery-overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section id="contacts">
+  <div class="reveal"><p class="section-label">Найдите нас</p></div>
+  <div class="reveal reveal-delay-1"><h2 class="section-title">Свяжитесь <em>с нами</em></h2></div>
+  <div class="divider reveal reveal-delay-2"></div>
+  <div class="contacts-inner">
+    <div class="contact-info">
+      <div class="contact-block reveal reveal-delay-2">
+        <p class="contact-block-label">Адрес</p>
+        <p class="contact-block-value">Москва, Патриаршие пруды<br>ул. Малая Бронная, 26</p>
+      </div>
+      <div class="contact-block reveal reveal-delay-3">
+        <p class="contact-block-label">Телефон</p>
+        <p class="contact-block-value">+7 (495) 123-45-67</p>
+      </div>
+      <div class="contact-block reveal reveal-delay-3">
+        <p class="contact-block-label">Email</p>
+        <p class="contact-block-value">hello@velvetcoffee.ru</p>
+      </div>
+      <div class="contact-block reveal reveal-delay-4">
+        <p class="contact-block-label">Часы работы</p>
+        <p class="contact-block-value">
+          Пн — Пт: 8:00 — 22:00<br>
+          Сб — Вс: 9:00 — 23:00
+        </p>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-3">
+      <div class="form-grid">
+        <div class="form-row">
+          <input type="text" placeholder="Ваше имя">
+        </div>
+        <div class="form-row">
+          <input type="tel" placeholder="Телефон">
+        </div>
+      </div>
+      <div class="form-row">
+        <input type="email" placeholder="Email">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <input type="date" placeholder="Дата">
+        </div>
+        <div class="form-row">
+          <input type="text" placeholder="Кол-во гостей">
+        </div>
+      </div>
+      <div class="form-row">
+        <textarea placeholder="Пожелания или вопросы..."></textarea>
+      </div>
+      <button class="form-submit" type="button" onclick="this.textContent='Отправлено ✓'; this.style.background='var(--sand)'; setTimeout(()=>{this.textContent='Отправить заявку'; this.style.background=''}, 3000)">Отправить заявку</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <p class="footer-brand-name">Velvet</p>
+      <p class="footer-brand-tagline">Место, где замедляется время. Авторский кофе, тёплая атмосфера и душевные разговоры на Патриарших прудах.</p>
+    </div>
+    <div>
+      <p class="footer-col-title">Навигация</p>
+      <ul class="footer-links">
+        <li><a href="#menu">Меню</a></li>
+        <li><a href="#about">О нас</a></li>
+        <li><a href="#gallery">Галерея</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+        <li><a href="#contacts">Бронирование</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Часы работы</p>
+      <ul class="footer-hours">
+        <li><span>Пн — Пт</span><span>8:00 — 22:00</span></li>
+        <li><span>Суббота</span><span>9:00 — 23:00</span></li>
+        <li><span>Воскресенье</span><span>9:00 — 23:00</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 Velvet Coffee. Демо-проект для портфолио.</p>
+    <div class="footer-social">
+      <a href="#">Instagram</a>
+      <a href="#">Telegram</a>
+      <a href="#">ВКонтакте</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.mm-link').forEach(a => {
+    a.addEventListener('click', () => {
+      burger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
